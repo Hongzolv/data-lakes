@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>실전 디테일 핸드북 — 차트에서 신호를 읽는 법</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f6f1e7;--paper-2:#efe7d6;--ink:#211d17;--ink-soft:#4a4439;--muted:#8a8270;
+    --accent:#c1521b;--accent-soft:#e9d8c4;--blue:#274b63;--blue-soft:#dde7ec;
+    --red:#9a2b25;--red-soft:#f0dcd8;--green:#3f6b3a;--green-soft:#dde7d6;--line:#ddd2bd;--shadow:0 10px 40px rgba(40,30,15,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:80px}
+  body{background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans KR',sans-serif;line-height:1.85;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:300;transition:width .1s linear}
+  .topbar{position:fixed;top:0;left:0;right:0;height:60px;z-index:200;background:rgba(33,29,23,.96);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:space-between;padding:0 22px;color:var(--paper)}
+  .topbar .brand{font-family:'Gowun Batang',serif;font-size:1.02rem}
+  .topbar .brand b{color:var(--accent);font-weight:700}
+  .topbar .toc-toggle{background:none;border:1px solid rgba(246,241,231,.35);color:var(--paper);padding:6px 14px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:.82rem}
+  .hero{min-height:78vh;display:flex;flex-direction:column;justify-content:center;padding:120px 24px 64px;position:relative;background:radial-gradient(800px 460px at 82% -10%, rgba(193,82,27,.2), transparent 60%),linear-gradient(160deg,#1c1812,#2a241b 60%,#322a1e);color:var(--paper);overflow:hidden}
+  .hero .wrap{max-width:900px;margin:0 auto;width:100%;position:relative;z-index:2}
+  .kicker{font-family:'IBM Plex Mono',monospace;letter-spacing:.3em;text-transform:uppercase;font-size:.72rem;color:var(--accent);margin-bottom:24px}
+  .hero h1{font-family:'Gowun Batang',serif;font-weight:700;line-height:1.22;font-size:clamp(2.2rem,5.6vw,3.8rem)}
+  .hero h1 .em{color:var(--accent)}
+  .hero .sub{margin-top:24px;max-width:620px;font-size:1.05rem;color:#d9d1c0;font-weight:300;line-height:1.9}
+  .shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:250px 1fr}
+  .sidetoc{position:sticky;top:60px;align-self:start;height:calc(100vh - 60px);overflow-y:auto;padding:38px 18px 60px 28px;border-right:1px solid var(--line)}
+  .sidetoc h4{font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-bottom:16px}
+  .sidetoc a{display:block;color:var(--ink-soft);text-decoration:none;font-size:.85rem;padding:6px 12px;border-radius:7px;line-height:1.4;border-left:2px solid transparent;transition:all .15s}
+  .sidetoc a:hover{background:var(--paper-2);color:var(--ink)}
+  .sidetoc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--paper-2);font-weight:500}
+  .sidetoc a .n{font-family:'IBM Plex Mono',monospace;color:var(--muted);font-size:.72rem;margin-right:8px}
+  main{padding:56px 56px 120px;max-width:780px}
+  section{margin-bottom:74px;scroll-margin-top:78px}
+  .sec-num{font-family:'IBM Plex Mono',monospace;font-size:.78rem;letter-spacing:.18em;color:var(--accent);font-weight:500;display:block;margin-bottom:10px}
+  h2{font-family:'Gowun Batang',serif;font-weight:700;font-size:clamp(1.65rem,3.3vw,2.25rem);line-height:1.3;color:var(--ink)}
+  h3{font-family:'Gowun Batang',serif;font-weight:700;font-size:1.25rem;margin:32px 0 12px;color:var(--ink);padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  h4{font-size:1.02rem;color:var(--ink);margin:22px 0 8px;font-weight:600}
+  p{margin:0 0 16px;color:var(--ink-soft)}
+  main p strong,main li strong{color:var(--ink);font-weight:600}
+  .lead{font-size:1.12rem;color:var(--ink);line-height:1.9}
+  .term{color:var(--blue);font-weight:600;border-bottom:1.5px dotted var(--blue)}
+  ul,ol{margin:0 0 18px;padding-left:22px;color:var(--ink-soft)}
+  li{margin-bottom:8px}
+  ul li::marker{color:var(--accent)}
+  .box{border-radius:12px;padding:20px 22px 18px;margin:24px 0;font-size:.96rem;line-height:1.78;border:1px solid transparent}
+  .box .tag{font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500;display:inline-flex;gap:7px;margin-bottom:10px}
+  .box.ex{background:linear-gradient(180deg,#fbf4ea,#f7ecdc);border-color:var(--accent-soft)}.box.ex .tag{color:var(--accent)}
+  .box.note{background:var(--blue-soft);border-color:#c5d6dd}.box.note .tag{color:var(--blue)}
+  .box.warn{background:var(--red-soft);border-color:#e3c4bf}.box.warn .tag{color:var(--red)}
+  .box.good{background:var(--green-soft);border-color:#c2d2bb}.box.good .tag{color:var(--green)}
+  .box p:last-child{margin-bottom:0}
+  .box .calc{font-family:'IBM Plex Mono',monospace;background:rgba(33,29,23,.06);border-radius:7px;padding:10px 14px;margin:10px 0;font-size:.86rem;color:var(--ink);white-space:pre-line}
+  figure{margin:26px 0;text-align:center}
+  figure svg{max-width:100%;height:auto;background:#fdfbf6;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+  figcaption{font-size:.82rem;color:var(--muted);margin-top:10px;font-family:'IBM Plex Mono',monospace}
+  .tbl{width:100%;border-collapse:collapse;margin:22px 0;font-size:.91rem;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  .tbl th{background:var(--ink);color:var(--paper);padding:11px 13px;text-align:left;font-weight:500;font-size:.84rem}
+  .tbl td{padding:10px 13px;border-bottom:1px solid var(--line);color:var(--ink-soft);vertical-align:top}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl tr:nth-child(even) td{background:var(--paper-2)}
+  .check{list-style:none;padding-left:0}
+  .check li{position:relative;padding-left:34px;margin-bottom:12px}
+  .check li::before{content:"";position:absolute;left:0;top:2px;width:20px;height:20px;border:2px solid var(--accent);border-radius:5px}
+  .check li::after{content:"✓";position:absolute;left:4px;top:0;color:var(--accent);font-weight:700;font-size:.9rem}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+  .two .card{border-radius:12px;padding:16px 18px;font-size:.92rem;line-height:1.7}
+  .two .ok{background:var(--green-soft);border:1px solid #c2d2bb}
+  .two .no{background:var(--red-soft);border:1px solid #e3c4bf}
+  .two h5{font-family:'Gowun Batang',serif;font-size:1.05rem;margin-bottom:8px}
+  .two .ok h5{color:var(--green)}.two .no h5{color:var(--red)}
+  .div{display:flex;align-items:center;gap:14px;margin:58px 0;color:var(--muted)}
+  .div::before,.div::after{content:"";flex:1;height:1px;background:var(--line)}
+  .div span{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.25em}
+  .qa dt{font-weight:600;color:var(--ink);margin-top:20px;font-size:1.02rem}
+  .qa dt::before{content:"Q. ";color:var(--accent);font-family:'Gowun Batang',serif}
+  .qa dd{margin:6px 0 0;color:var(--ink-soft)}
+  .qa dd::before{content:"A. ";color:var(--blue);font-weight:600}
+  .disclaimer{background:var(--paper-2);border:1px dashed var(--line);border-radius:12px;padding:18px 20px;margin:30px 0;font-size:.86rem;color:var(--muted);line-height:1.7}
+  .disclaimer b{color:var(--ink-soft)}
+  footer{background:#1c1812;color:#b7ad99;padding:50px 24px;text-align:center;font-size:.86rem;line-height:1.8}
+  footer .ft-title{font-family:'Gowun Batang',serif;color:var(--paper);font-size:1.15rem;margin-bottom:14px}
+  #toTop{position:fixed;bottom:26px;right:26px;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--paper);border:none;font-size:1.1rem;cursor:pointer;display:none;z-index:150;box-shadow:var(--shadow)}
+  #toTop:hover{background:var(--accent)}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:8px;font-family:'IBM Plex Mono',monospace;font-size:.74rem;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border-radius:2px;display:inline-block}
+  @media(max-width:900px){
+    .shell{grid-template-columns:1fr}
+    .sidetoc{position:fixed;top:60px;left:0;width:280px;height:calc(100vh - 60px);background:var(--paper);z-index:180;transform:translateX(-100%);transition:transform .25s;box-shadow:var(--shadow)}
+    .sidetoc.open{transform:translateX(0)}
+    main{padding:34px 20px 90px;max-width:100%}
+    .two{grid-template-columns:1fr}
+  }
+  @media(min-width:901px){.topbar .toc-toggle{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="topbar"><div class="brand">실전 디테일 <b>핸드북</b></div><button class="toc-toggle" id="tocToggle">목차 ☰</button></nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Field Manual · 차트에서 신호 읽기</div>
+    <h1>“개념은 알겠는데<br><span class="em">차트 앞에선 막힌다”</span></h1>
+    <p class="sub">지지선은 어디에 긋고, 반등은 무엇을 보고 믿으며, 손절은 어떤 신호에서 누르는가. 변수에 휘둘리지 않도록 ‘관찰 가능한 기준’과 체크리스트, 주석 달린 차트 그림으로 정리한 실전 핸드북입니다.</p>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidetoc" id="sidetoc">
+    <h4>목차</h4>
+    <a href="#h0"><span class="n">00</span>디테일은 ‘확률 쌓기’다</a>
+    <a href="#h1"><span class="n">01</span>지지·저항선 긋는 법</a>
+    <a href="#h2"><span class="n">02</span>진짜 반등 vs 속임수 반등</a>
+    <a href="#h3"><span class="n">03</span>매수 트리거 4박자</a>
+    <a href="#h4"><span class="n">04</span>매도·익절 나누는 법</a>
+    <a href="#h5"><span class="n">05</span>위험 신호 7가지 (손절)</a>
+    <a href="#h6"><span class="n">06</span>호가창·체결 읽기</a>
+    <a href="#h7"><span class="n">07</span>변수에 안 휘둘리는 프레임</a>
+    <a href="#h8"><span class="n">08</span>실전 한 판 시나리오</a>
+    <a href="#h9"><span class="n">09</span>자주 막히는 Q&amp;A</a>
+  </aside>
+
+  <main>
+
+    <section id="h0">
+      <span class="sec-num">00 · 마음가짐</span><h2>디테일은 ‘확률을 쌓는’ 일이다</h2>
+      <p class="lead">변수가 많아 막히는 건 당연합니다. 차트엔 ‘100% 신호’가 없기 때문이에요. 그래서 고수는 한 신호에 베팅하지 않고, <strong>여러 근거가 ‘겹칠 때’</strong>만 움직입니다.</p>
+      <p>이걸 <span class="term">컨플루언스(confluence·근거의 중첩)</span>라고 합니다. 위치(지지/저항) + 캔들(반등/거부) + 거래량(확인) + 맥락(추세/테마)이 같은 방향을 가리킬 때 확률이 올라갑니다. 하나만 보고 들어가면 ‘운’이고, 셋 이상이 겹칠 때 들어가면 ‘기술’입니다.</p>
+      <div class="box note">
+        <span class="tag">ℹ 핵심 사고법</span>
+        <p>“이 신호가 맞나?”가 아니라 <b>“지금 내 편에 선 근거가 몇 개인가?”</b>로 질문을 바꾸세요. 근거 1~2개면 관망, 3개 이상이면 진입 검토, 반대 신호가 끼면 비중 축소 — 이렇게 ‘세는’ 습관이 변수를 다루는 가장 현실적인 방법입니다.</p>
+      </div>
+      <div class="disclaimer"><b>투자 위험 고지.</b> 아래 기준·수치는 이해를 돕기 위한 일반적인 예시이며 절대 규칙이 아닙니다. 단기 매매는 손실 위험이 크고, 모든 판단과 책임은 본인에게 있습니다. 본 자료는 교육 목적이며 투자 권유가 아닙니다.</div>
+    </section>
+
+    <div class="div"><span>읽기 · 위치</span></div>
+
+    <section id="h1">
+      <span class="sec-num">01 · 위치</span><h2>지지선·저항선을 ‘실제로’ 긋는 법</h2>
+      <p class="lead">지지선은 ‘느낌’으로 긋는 선이 아니라, <strong>실제로 매수·매도가 부딪혔던 가격의 흔적</strong>입니다. 후보가 되는 자리는 정해져 있습니다.</p>
+      <h3>지지·저항이 ‘생기는’ 5곳</h3>
+      <table class="tbl">
+        <thead><tr><th>후보 자리</th><th>왜 작동하나</th></tr></thead>
+        <tbody>
+          <tr><td>① 직전 저점/고점 (스윙 포인트)</td><td>과거에 사람들이 사고팔며 멈췄던 자리 → 기억이 반복됨</td></tr>
+          <tr><td>② 거래량이 폭발한 가격대 (매물대)</td><td>그 가격에 물린/잡은 사람이 많아 매물·매수가 집중</td></tr>
+          <tr><td>③ 이동평균선 (5·20·60일선)</td><td>많은 참여자가 같은 선을 보므로 ‘심리적’ 지지/저항</td></tr>
+          <tr><td>④ 라운드 피겨 (10,000·50,000원 등)</td><td>딱 떨어지는 숫자에 주문이 몰림</td></tr>
+          <tr><td>⑤ 전고점/전저점이 뚫린 뒤 ‘역할 교대’</td><td>뚫린 저항은 지지로, 깨진 지지는 저항으로 바뀜</td></tr>
+        </tbody>
+      </table>
+      <figure>
+        <svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="600" height="300" fill="none"/>
+          <!-- support line -->
+          <line x1="40" y1="210" x2="560" y2="210" stroke="#3f6b3a" stroke-width="2"/>
+          <text x="44" y="202" fill="#3f6b3a" font-size="12" font-family="monospace">지지선 (3번 터치 = 신뢰도↑)</text>
+          <!-- price polyline with 3 touches near support -->
+          <polyline points="60,120 95,180 120,208 150,150 195,110 240,170 270,209 300,160 345,120 390,175 415,210 450,150 500,90 545,70"
+            fill="none" stroke="#4a4439" stroke-width="2"/>
+          <!-- touch markers -->
+          <circle cx="120" cy="208" r="7" fill="none" stroke="#3f6b3a" stroke-width="2"/>
+          <circle cx="270" cy="209" r="7" fill="none" stroke="#3f6b3a" stroke-width="2"/>
+          <circle cx="415" cy="210" r="7" fill="none" stroke="#3f6b3a" stroke-width="2"/>
+          <text x="108" y="235" fill="#3f6b3a" font-size="11" font-family="monospace">1차</text>
+          <text x="258" y="235" fill="#3f6b3a" font-size="11" font-family="monospace">2차</text>
+          <text x="403" y="235" fill="#3f6b3a" font-size="11" font-family="monospace">3차</text>
+          <!-- resistance -->
+          <line x1="40" y1="110" x2="430" y2="110" stroke="#9a2b25" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <text x="300" y="103" fill="#9a2b25" font-size="11" font-family="monospace">저항(전고점)</text>
+          <!-- breakout -->
+          <text x="470" y="60" fill="#c1521b" font-size="11" font-family="monospace">돌파→</text>
+        </svg>
+        <figcaption>같은 가격을 여러 번 ‘터치’할수록 그 선은 강해진다 (직접 작성)</figcaption>
+      </figure>
+      <div class="box good">
+        <span class="tag">✓ 좋은 지지선의 조건</span>
+        <ul style="margin-bottom:0">
+          <li><b>최소 2번, 가능하면 3번 이상</b> 같은 가격을 건드리고 튕겨 올랐다</li>
+          <li>그 자리에 <b>과거 거래량이 크게 실렸다</b>(매물대와 겹친다)</li>
+          <li>여러 근거가 <b>한 가격에 겹친다</b>(예: 20일선 + 전저점 + 라운드 피겨가 같은 곳)</li>
+        </ul>
+      </div>
+      <div class="box note">
+        <span class="tag">ℹ 실무 팁 — ‘선’이 아니라 ‘띠’로 보라</span>
+        <p>지지는 정확히 한 점이 아니라 <b>구간(예: 9,950~10,100원)</b>입니다. 1원 단위로 맞추려 하지 말고 ‘이 띠 안에서 반등이 나오는지’를 보세요. 그래야 약간의 오버슈팅(살짝 뚫었다 회복)에 손절당하지 않습니다.</p>
+      </div>
+    </section>
+
+    <div class="div"><span>읽기 · 반등</span></div>
+
+    <section id="h2">
+      <span class="sec-num">02 · 반등</span><h2>진짜 반등 vs 속임수 반등</h2>
+      <p class="lead">지지선에 닿았다고 다 사는 게 아닙니다. <strong>“돈이 실제로 들어왔다”는 증거(캔들+거래량)</strong>가 보일 때 반등을 믿습니다.</p>
+      <h3>‘진짜 반등’의 3대 증거</h3>
+      <ol>
+        <li><b>되돌리는 캔들 모양</b> — 아래꼬리가 길게 달린 망치형, 또는 직전 음봉을 덮는 <span class="term">장악형 양봉</span>. ‘아래로 찔렀다가 위로 끌어올린’ 흔적.</li>
+        <li><b>거래량 증가</b> — 반등 캔들의 거래량이 직전 하락 구간보다 <b>눈에 띄게 크다</b>(대략 최근 평균의 1.5~2배 이상이면 신뢰↑).</li>
+        <li><b>종가의 위치</b> — 캔들 <b>몸통이 위쪽(상단 1/3)에서 마감</b>. 위로 올랐다가 도로 밀려 아래에서 끝나면 신뢰도 급락.</li>
+      </ol>
+      <figure>
+        <svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
+          <!-- support -->
+          <line x1="30" y1="200" x2="570" y2="200" stroke="#3f6b3a" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <text x="34" y="193" fill="#3f6b3a" font-size="11" font-family="monospace">지지</text>
+          <!-- declining red candles into support -->
+          <g stroke="#9a2b25" fill="#9a2b25">
+            <line x1="80" y1="60" x2="80" y2="120"/><rect x="72" y="70" width="16" height="40"/>
+            <line x1="120" y1="90" x2="120" y2="150"/><rect x="112" y="100" width="16" height="42"/>
+            <line x1="160" y1="120" x2="160" y2="185"/><rect x="152" y="135" width="16" height="40"/>
+          </g>
+          <!-- hammer at support (green) -->
+          <g>
+            <line x1="205" y1="160" x2="205" y2="230" stroke="#3f6b3a" stroke-width="1.6"/>
+            <rect x="196" y="160" width="18" height="22" fill="#3f6b3a"/>
+            <text x="180" y="252" fill="#3f6b3a" font-size="11" font-family="monospace">망치형 (긴 아래꼬리)</text>
+          </g>
+          <!-- bullish engulfing follow-through -->
+          <g>
+            <line x1="255" y1="120" x2="255" y2="175" stroke="#3f6b3a" stroke-width="1.6"/>
+            <rect x="246" y="122" width="18" height="44" fill="#3f6b3a"/>
+            <line x1="300" y1="80" x2="300" y2="135" stroke="#3f6b3a" stroke-width="1.6"/>
+            <rect x="291" y="82" width="18" height="48" fill="#3f6b3a"/>
+          </g>
+          <!-- volume bars -->
+          <g>
+            <rect x="73" y="275" width="14" height="15" fill="#c9bca3"/>
+            <rect x="113" y="272" width="14" height="18" fill="#c9bca3"/>
+            <rect x="153" y="278" width="14" height="12" fill="#c9bca3"/>
+            <rect x="197" y="255" width="16" height="35" fill="#3f6b3a"/>
+            <rect x="247" y="258" width="16" height="32" fill="#3f6b3a"/>
+            <rect x="292" y="250" width="16" height="40" fill="#3f6b3a"/>
+            <text x="300" y="248" fill="#3f6b3a" font-size="10" font-family="monospace" text-anchor="middle">거래량 급증</text>
+          </g>
+          <text x="360" y="130" fill="#c1521b" font-size="12" font-family="monospace">→ 진입 검토 구간</text>
+        </svg>
+        <figcaption>지지에서의 ‘진짜 반등’: 망치형 + 장악형 양봉 + 거래량 급증 (직접 작성)</figcaption>
+      </figure>
+      <div class="two">
+        <div class="card ok">
+          <h5>✓ 믿을 만한 반등</h5>
+          긴 아래꼬리 / 직전 음봉을 덮는 양봉 · 거래량 평소의 1.5~2배 · 종가가 캔들 상단 · 다음 캔들도 저점을 안 깨고 지지
+        </div>
+        <div class="card no">
+          <h5>✕ 속임수 반등 (데드캣)</h5>
+          거래량 없이 찔끔 오름 · 윗꼬리만 길고 위에서 밀림 · 직전 고점보다 낮은 고점(저고점) · 다음 날 바로 지지 이탈
+        </div>
+      </div>
+      <div class="box warn">
+        <span class="tag">⚠ 데드캣 바운스</span>
+        <p>급락 중 ‘거래량 없는 기술적 반등’은 잠깐 튀었다 다시 빠지는 <b>데드캣 바운스</b>일 때가 많습니다. 핵심 구분점은 단 하나 — <b>반등에 거래량이 실렸는가.</b> 거래량 없는 반등은 ‘사는 사람이 없다’는 뜻입니다.</p>
+      </div>
+    </section>
+
+    <div class="div"><span>실행 · 진입</span></div>
+
+    <section id="h3">
+      <span class="sec-num">03 · 진입</span><h2>매수 트리거 ‘4박자’ 체크리스트</h2>
+      <p class="lead">진입 직전, 이 4가지를 빠르게 ‘셉니다’. <strong>3개 이상 ✓면 진입 검토, 2개 이하면 관망.</strong></p>
+      <ul class="check">
+        <li><b>위치</b> — 지금 가격이 의미 있는 지지/돌파 자리인가? (직전 저점·매물대·이평·돌파 지점)</li>
+        <li><b>캔들</b> — 되돌림/돌파를 보여주는 캔들이 떴는가? (망치·장악양봉·강한 돌파봉, 종가 상단 마감)</li>
+        <li><b>거래량</b> — 그 캔들에 거래량이 실렸는가? (최근 평균 대비 뚜렷한 증가)</li>
+        <li><b>맥락</b> — 큰 흐름이 우호적인가? (주도 테마·대장주·시장 분위기, 위에 매물 적음)</li>
+      </ul>
+      <div class="box ex">
+        <span class="tag">▶ 진입과 동시에 ‘세 가격’을 정한다</span>
+        <div class="calc">진입가  : 10,200원 (지지 위 반등 확인)
+손절가  : 9,950원  (지지‘띠’ 이탈, -2.5%)
+1차 목표: 11,000원 (직전 고점, +7.8%)
+손익비  : 2.5% 위험 : 7.8% 기대 ≈ 1 : 3</div>
+        <p>“얼마에 사느냐”보다 <b>“틀리면 어디서 자르고, 맞으면 어디서 파느냐”</b>를 먼저 정하는 게 진짜 진입입니다. 손익비가 1:2 미만이면 자리가 안 좋은 겁니다.</p>
+      </div>
+      <div class="box note">
+        <span class="tag">ℹ 분할 진입</span>
+        <p>확신이 100%일 수 없으니 <b>2~3회로 나눠</b> 들어갑니다. 1차는 ‘반등 신호’에서 가볍게, 2차는 ‘지지 재확인/돌파 안착’에서 추가. 한 번에 다 사면 작은 흔들림에도 멘탈이 무너집니다.</p>
+      </div>
+    </section>
+
+    <div class="div"><span>실행 · 청산</span></div>
+
+    <section id="h4">
+      <span class="sec-num">04 · 익절</span><h2>매도·익절을 ‘나누는’ 법</h2>
+      <p class="lead">가장 어려운 건 매도죠. 정답은 ‘한 번에 다 팔기’가 아니라 <strong>나눠서, 신호에 따라</strong> 파는 것입니다.</p>
+      <h3>3단계 분할 매도 틀</h3>
+      <table class="tbl">
+        <thead><tr><th>시점</th><th>행동</th><th>이유</th></tr></thead>
+        <tbody>
+          <tr><td>1차 목표 도달(직전 고점·저항)</td><td>물량의 <b>1/3~1/2 매도</b></td><td>수익 일부를 확정 → 심리 안정, 본전 위 이동</td></tr>
+          <tr><td>추세 지속(신고가·거래량 유지)</td><td>나머지 보유, <b>손절을 본전 위로 올림</b></td><td>이익을 지키며 큰 흐름을 더 먹음(트레일링)</td></tr>
+          <tr><td>약화 신호 출현</td><td><b>잔량 정리</b></td><td>윗꼬리·거래량 급증 후 음전 등 ‘거부 신호’에서 종료</td></tr>
+        </tbody>
+      </table>
+      <h4>익절을 부르는 ‘힘 빠짐’ 신호</h4>
+      <ul>
+        <li>고점에서 <b>긴 윗꼬리</b>가 반복(올리면 누가 계속 판다)</li>
+        <li>거래량은 폭증하는데 <b>주가는 더 못 올라감</b>(매수·매도 손바뀜 = 분산)</li>
+        <li><b>저고점</b>(직전 고점을 못 넘음) — 상승 동력 약화의 첫 신호</li>
+        <li>강하게 오르던 종목이 <b>2차·3차 상승 VI</b>에서 위로 못 뻗음(과열)</li>
+      </ul>
+      <div class="box note">
+        <span class="tag">ℹ ‘트레일링 스탑’ 쉽게 쓰기</span>
+        <p>오를 때마다 <b>“직전 의미 있는 저점 아래”로 손절선을 따라 올리는</b> 방식입니다. 예: 매수 후 +10%가 되면 손절을 본전(0%)으로, +20%가 되면 +10% 자리로 올림. 이러면 ‘떨어질까 봐 일찍 파는’ 조급함 없이 추세를 끝까지 탈 수 있습니다.</p>
+      </div>
+    </section>
+
+    <div class="div"><span>방어 · 위험</span></div>
+
+    <section id="h5">
+      <span class="sec-num">05 · 손절</span><h2>위험 신호 7가지 — 손절 트리거</h2>
+      <p class="lead">손절은 ‘감정’이 아니라 ‘신호’로 누릅니다. 아래 신호가 뜨면 <strong>이유가 깨진 것</strong>이므로 즉시 실행합니다.</p>
+      <figure>
+        <svg viewBox="0 0 600 300" xmlns="http://www.w3.org/2000/svg">
+          <!-- support broken -->
+          <line x1="30" y1="180" x2="570" y2="180" stroke="#3f6b3a" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <text x="34" y="173" fill="#3f6b3a" font-size="11" font-family="monospace">지지</text>
+          <!-- price up then lower high then break -->
+          <polyline points="50,160 100,90 150,120 200,70 250,110 300,95 350,140 400,178 440,220 500,250 550,260" fill="none" stroke="#4a4439" stroke-width="2"/>
+          <!-- lower high marker -->
+          <circle cx="200" cy="70" r="6" fill="none" stroke="#9a2b25" stroke-width="2"/>
+          <circle cx="300" cy="95" r="6" fill="none" stroke="#9a2b25" stroke-width="2"/>
+          <text x="250" y="55" fill="#9a2b25" font-size="11" font-family="monospace">저고점(고점 낮아짐)</text>
+          <!-- long upper wick at top -->
+          <line x1="200" y1="48" x2="200" y2="86" stroke="#9a2b25" stroke-width="1.5"/>
+          <text x="150" y="44" fill="#9a2b25" font-size="10" font-family="monospace">긴 윗꼬리</text>
+          <!-- break point -->
+          <circle cx="400" cy="180" r="8" fill="none" stroke="#c1521b" stroke-width="2.5"/>
+          <text x="412" y="178" fill="#c1521b" font-size="12" font-family="monospace">← 지지 이탈 = 손절</text>
+          <!-- volume on break -->
+          <rect x="392" y="278" width="16" height="14" fill="#9a2b25"/>
+        </svg>
+        <figcaption>저고점 → 지지 이탈(거래량 동반) → 손절 (직접 작성)</figcaption>
+      </figure>
+      <table class="tbl">
+        <thead><tr><th>위험 신호</th><th>의미 / 대응</th></tr></thead>
+        <tbody>
+          <tr><td>① 지지‘띠’를 <b>거래량 동반해</b> 이탈</td><td>매수 근거가 깨짐 → 1순위 손절 트리거</td></tr>
+          <tr><td>② 진입 후 정한 <b>손절가 도달</b></td><td>이유 불문 실행 — 가장 중요한 규칙</td></tr>
+          <tr><td>③ <b>저고점</b> 연속(고점·저점 동시 하락)</td><td>추세 하락 전환 → 보유 비중 축소</td></tr>
+          <tr><td>④ 고점에서 <b>긴 윗꼬리 + 거래량 폭증</b></td><td>분산(세력·기관 매도) 의심 → 매도</td></tr>
+          <tr><td>⑤ <b>장대 음봉</b>으로 직전 양봉을 덮음</td><td>매수세 역전 → 즉시 대응</td></tr>
+          <tr><td>⑥ <b>2차 하락 VI</b> + 대형 악재</td><td>반등 기대 금물 → 관망/청산</td></tr>
+          <tr><td>⑦ <b>프로그램·수급 매도</b> 전환에 주가 동반 하락</td><td>큰손 이탈 → 추세 약화 신호</td></tr>
+        </tbody>
+      </table>
+      <div class="box warn">
+        <span class="tag">⚠ 손절을 망치는 3가지 심리</span>
+        <ul style="margin-bottom:0">
+          <li><b>“다시 오겠지”</b> — 근거가 깨졌는데 희망으로 버팀 → 물타기로 확대</li>
+          <li><b>“여기서 팔면 바닥”</b> — 손절 직후 반등이 두려워 못 자름</li>
+          <li><b>레버리지(미수·신용)</b> — 손절이 늦으면 원금 초과 손실로 ‘마이너스 계좌’</li>
+        </ul>
+      </div>
+      <div class="box good">
+        <span class="tag">✓ 손절을 ‘기계화’하는 법</span>
+        <p>진입과 동시에 <b>손절 예약(스톱) 주문</b>을 걸어두세요. 직장인이라 장중 대응이 어렵다면 더더욱 필수입니다. 손절은 ‘판단’이 아니라 ‘이미 정해 둔 자동 실행’이어야 감정에 안 휘둘립니다.</p>
+      </div>
+    </section>
+
+    <div class="div"><span>읽기 · 미시</span></div>
+
+    <section id="h6">
+      <span class="sec-num">06 · 호가</span><h2>호가창·체결창 읽기 (기초)</h2>
+      <p class="lead">차트가 ‘과거’라면 <strong>호가창·체결창은 ‘지금 이 순간’</strong>의 힘겨루기입니다. 단타일수록 이 미시 신호가 중요해집니다.</p>
+      <h3>무엇을 보나</h3>
+      <ul>
+        <li><b>체결 속도</b> — 매수 체결(빨강)이 빠르게 위로 먹어 올라가면 매수 우위. 느려지면 힘 빠짐.</li>
+        <li><b>매도벽/매수벽</b> — 특정 가격에 큰 잔량이 쌓이면 벽. 이 벽을 <b>거래량으로 ‘잡아먹으면’</b> 강한 신호, 벽에 막혀 밀리면 저항.</li>
+        <li><b>위·아래 잔량 변화</b> — 매수 잔량이 두꺼워지면 지지, 매도 잔량이 두꺼워지면 저항(단, 허매물=가짜 벽 주의).</li>
+      </ul>
+      <div class="box warn">
+        <span class="tag">⚠ 허매물(가짜 벽) 주의</span>
+        <p>큰 매도벽이 보여도, 막상 그 가격에 닿으면 <b>벽이 사라지고 위로 뚫리는</b> 경우가 흔합니다(매수를 유도하거나 물량을 받기 위한 ‘낚시’). 호가창만 믿지 말고 <b>실제 체결(거래량)이 그 가격을 소화하는지</b>를 함께 보세요.</p>
+      </div>
+      <div class="box note">
+        <span class="tag">ℹ 초보라면</span>
+        <p>호가창 읽기는 단타 중에서도 고급 영역입니다. 처음엔 <b>차트(위치·캔들·거래량)에 먼저 익숙해진 뒤</b>, 호가창은 ‘진입 타이밍을 1~2호가 다듬는 보조’로만 쓰는 걸 권합니다.</p>
+      </div>
+    </section>
+
+    <div class="div"><span>종합 · 의사결정</span></div>
+
+    <section id="h7">
+      <span class="sec-num">07 · 프레임</span><h2>변수에 안 휘둘리는 의사결정 프레임</h2>
+      <p class="lead">변수가 많을 때 필요한 건 ‘더 많은 지식’이 아니라 <strong>‘판단을 단순화하는 틀’</strong>입니다. 매번 같은 순서로 점수를 매기세요.</p>
+      <h3>진입 스코어카드 (각 1점)</h3>
+      <table class="tbl">
+        <thead><tr><th>항목</th><th>충족 조건</th><th>점수</th></tr></thead>
+        <tbody>
+          <tr><td>위치</td><td>의미 있는 지지/돌파 자리</td><td>+1</td></tr>
+          <tr><td>캔들</td><td>반등/돌파 캔들, 종가 상단</td><td>+1</td></tr>
+          <tr><td>거래량</td><td>평균 대비 뚜렷한 증가</td><td>+1</td></tr>
+          <tr><td>맥락</td><td>주도 테마/대장주, 시장 우호</td><td>+1</td></tr>
+          <tr><td>손익비</td><td>1:2 이상 확보</td><td>+1</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><b>4~5점</b> → 진입 (비중 정상)</li>
+        <li><b>3점</b> → 소액·분할로만</li>
+        <li><b>2점 이하</b> → 관망 (자리가 안 옴)</li>
+        <li><b>반대 신호 1개라도</b>(저고점·윗꼬리·지지 이탈) → 점수와 무관하게 진입 보류</li>
+      </ul>
+      <div class="box good">
+        <span class="tag">✓ 매매일지 = 디테일이 느는 유일한 길</span>
+        <p>매매마다 <b>“스코어 몇 점이었나 / 어떤 신호로 들어갔나 / 결과는 / 무엇이 틀렸나”</b>를 기록하세요. 변수는 책으로 줄지 않고, <b>내 매매 데이터를 복기</b>할 때 줄어듭니다. 같은 실수의 반복을 끊는 게 실력입니다.</p>
+      </div>
+    </section>
+
+    <section id="h8">
+      <span class="sec-num">08 · 시나리오</span><h2>실전 한 판 — 진입부터 청산까지</h2>
+      <p class="lead">앞의 기준들이 실제로 어떻게 ‘연결’되는지, 가상의 한 매매로 따라가 봅니다.</p>
+      <h4>① 종목 발견 (맥락)</h4>
+      <p>장중 거래대금 상위에 ‘로봇’ 테마가 무더기로 뜸. 그중 가장 먼저 상한가 갔던 <b>대장주 K</b>가 눈에 들어옴. → <b>맥락 +1</b></p>
+      <h4>② 자리 기다리기 (위치)</h4>
+      <p>K가 11,000원 고점 후 10,050원까지 눌림. 10,000원은 오전 거래량이 폭발했던 매물대 + 라운드 피겨. → <b>위치 +1</b></p>
+      <h4>③ 신호 확인 (캔들+거래량)</h4>
+      <p>10,050원 부근에서 긴 아래꼬리 양봉, 거래량이 직전의 2배로 증가, 종가는 캔들 상단. → <b>캔들 +1, 거래량 +1</b></p>
+      <h4>④ 진입 + 세 가격 (손익비)</h4>
+      <div class="box ex">
+        <span class="tag">▶ 주문 설계</span>
+        <div class="calc">1차 진입 10,150원 (비중 절반)
+손절 예약 9,900원  (-2.5%, 매물대 이탈)
+1차 목표 11,000원  (+8.4%, 직전 고점)
+손익비 ≈ 1 : 3.4  → 스코어 5/5 → 진입</div>
+      </div>
+      <h4>⑤ 관리</h4>
+      <p>10,400원에서 2차 진입(돌파 안착 확인). 11,000원 도달 시 <b>절반 익절</b>, 손절을 10,400원(본전 위)으로 올림. 이후 신고가 행진 → 보유.</p>
+      <h4>⑥ 종료 (위험 신호)</h4>
+      <p>11,800원에서 <b>긴 윗꼬리 + 거래량 폭증인데 더 못 오름</b>(분산 의심). 다음 캔들이 음봉으로 직전 양봉을 덮자 <b>잔량 전량 정리</b>. → 평균 약 +10% 마무리.</p>
+      <div class="box note">
+        <span class="tag">ℹ 포인트</span>
+        <p>이 한 판에서 ‘예측’은 한 번도 없었습니다. <b>자리를 기다리고 → 신호를 확인하고 → 정해 둔 대로 실행</b>했을 뿐입니다. 디테일이란 결국 이 ‘기다림과 확인’의 반복입니다.</p>
+      </div>
+    </section>
+
+    <div class="div"><span>막힘 해소</span></div>
+
+    <section id="h9">
+      <span class="sec-num">09 · Q&amp;A</span><h2>자주 막히는 디테일 Q&amp;A</h2>
+      <dl class="qa">
+        <dt>지지선이 너무 많아 보여서 어디가 진짜인지 모르겠어요.</dt>
+        <dd>‘여러 근거가 겹치는’ 자리만 신뢰하세요. 전저점 + 20일선 + 라운드 피겨가 한곳에 모이면 그게 1순위 지지입니다. 근거 하나뿐인 선은 약합니다.</dd>
+        <dt>지지에서 반등하는 줄 알고 샀는데 바로 빠졌어요.</dt>
+        <dd>‘거래량 없는 반등’이었을 가능성이 큽니다. 반등 캔들에 거래량이 안 실렸다면 그건 ‘사는 사람이 없다’는 뜻 — 진입 보류 신호입니다. 캔들 모양보다 거래량을 먼저 보세요.</dd>
+        <dt>손절하면 꼭 그때부터 오릅니다.</dt>
+        <dd>그건 누구나 겪는 ‘체감 편향’입니다. 손절당한 종목 10개 중 다시 오른 건 기억에 남고 더 빠진 7~8개는 잊히죠. 매매일지로 ‘실제 비율’을 보면 손절이 맞았던 경우가 훨씬 많습니다.</dd>
+        <dt>익절을 너무 일찍 해서 큰 상승을 놓쳐요.</dt>
+        <dd>‘전량 익절’ 대신 ‘분할 익절 + 트레일링 스탑’을 쓰세요. 1/3만 먼저 팔아 마음을 안정시키고, 나머지는 손절선을 올리며 추세를 끝까지 따라갑니다.</dd>
+        <dt>신호가 동시에 여러 개 충돌해요(매수 신호 + 위험 신호).</dt>
+        <dd>충돌 = 관망입니다. 반대 신호가 하나라도 끼면 확률이 떨어진 것이니, 비중을 줄이거나 자리를 다시 기다리세요. 모든 종목을 잡을 필요는 없습니다.</dd>
+        <dt>디테일을 빨리 늘리는 방법이 있을까요?</dt>
+        <dd>① 한 기법만 100번 반복, ② 매매마다 스코어·결과·실수 기록, ③ 주말에 그 주 매매를 차트로 복기. 책 10권보다 ‘내 매매 복기 한 달’이 디테일을 빠르게 키웁니다.</dd>
+      </dl>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="ft-title">실전 디테일 핸드북</div>
+  <p>일반적인 기술적 분석 원리를 <b style="color:#d9d1c0">직접 풀어 쓰고</b>, 모든 차트·예제는 개념 설명을 위해 새로 만든 자료입니다.</p>
+  <p style="margin-top:14px;font-size:.78rem;color:#8a8270">교육 목적 · 투자 권유 아님 · 단기 매매는 손실 위험이 큽니다.</p>
+</footer>
+<button id="toTop" title="맨 위로">↑</button>
+<script>
+  const prog=document.getElementById('progress');
+  window.addEventListener('scroll',()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';document.getElementById('toTop').style.display=h.scrollTop>500?'block':'none';});
+  document.getElementById('toTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+  const links=[...document.querySelectorAll('.sidetoc a')];
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href')));
+  const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const id='#'+e.target.id;links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')===id));}});},{rootMargin:'-30% 0px -65% 0px'});
+  secs.forEach(s=>s&&obs.observe(s));
+  const toc=document.getElementById('sidetoc');
+  document.getElementById('tocToggle').onclick=()=>toc.classList.toggle('open');
+  links.forEach(l=>l.onclick=()=>toc.classList.remove('open'));
+</script>
+</body>
+</html>

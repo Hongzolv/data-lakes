@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주도주 매매 핵심 가이드 — 단타·스윙 트레이딩 정리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f6f1e7;--paper-2:#efe7d6;--ink:#211d17;--ink-soft:#4a4439;--muted:#8a8270;
+    --accent:#c1521b;--accent-soft:#e9d8c4;--blue:#274b63;--blue-soft:#dde7ec;
+    --red:#9a2b25;--red-soft:#f0dcd8;--green:#3f6b3a;--line:#ddd2bd;--shadow:0 10px 40px rgba(40,30,15,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:80px}
+  body{background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans KR',sans-serif;font-weight:400;line-height:1.85;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--accent);z-index:300;transition:width .1s linear}
+  .topbar{position:fixed;top:0;left:0;right:0;height:60px;z-index:200;background:rgba(33,29,23,.96);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:space-between;padding:0 22px;color:var(--paper)}
+  .topbar .brand{font-family:'Gowun Batang',serif;font-size:1.02rem;letter-spacing:.02em}
+  .topbar .brand b{color:var(--accent);font-weight:700}
+  .topbar .toc-toggle{background:none;border:1px solid rgba(246,241,231,.35);color:var(--paper);padding:6px 14px;border-radius:999px;cursor:pointer;font-family:inherit;font-size:.82rem}
+  .topbar .toc-toggle:hover{background:rgba(246,241,231,.12)}
+  .hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;padding:120px 24px 70px;position:relative;background:radial-gradient(900px 500px at 80% -10%, rgba(193,82,27,.18), transparent 60%),linear-gradient(160deg,#1c1812 0%,#2a241b 60%,#322a1e 100%);color:var(--paper);overflow:hidden}
+  .hero .candles{position:absolute;inset:0;opacity:.16;pointer-events:none}
+  .hero .wrap{max-width:900px;margin:0 auto;width:100%;position:relative;z-index:2}
+  .kicker{font-family:'IBM Plex Mono',monospace;letter-spacing:.32em;text-transform:uppercase;font-size:.72rem;color:var(--accent);margin-bottom:26px}
+  .hero h1{font-family:'Gowun Batang',serif;font-weight:700;line-height:1.22;font-size:clamp(2.3rem,6vw,4.1rem);letter-spacing:-.01em}
+  .hero h1 .em{color:var(--accent)}
+  .hero .sub{margin-top:26px;max-width:640px;font-size:1.05rem;color:#d9d1c0;font-weight:300;line-height:1.9}
+  .hero .meta{margin-top:40px;display:flex;gap:30px;flex-wrap:wrap;font-size:.82rem;color:#b7ad99;font-family:'IBM Plex Mono',monospace;letter-spacing:.04em}
+  .hero .meta b{color:var(--paper);font-weight:500}
+  .scroll-hint{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:#9a907c;font-size:.74rem;letter-spacing:.2em;z-index:2}
+  .scroll-hint span{display:block;text-align:center;margin-top:6px;animation:bob 1.8s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+  .shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:250px 1fr;gap:0}
+  .sidetoc{position:sticky;top:60px;align-self:start;height:calc(100vh - 60px);overflow-y:auto;padding:38px 18px 60px 28px;border-right:1px solid var(--line)}
+  .sidetoc h4{font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-bottom:16px}
+  .sidetoc a{display:block;color:var(--ink-soft);text-decoration:none;font-size:.85rem;padding:6px 12px;border-radius:7px;line-height:1.4;border-left:2px solid transparent;transition:all .15s}
+  .sidetoc a:hover{background:var(--paper-2);color:var(--ink)}
+  .sidetoc a.active{color:var(--accent);border-left-color:var(--accent);background:var(--paper-2);font-weight:500}
+  .sidetoc a .n{font-family:'IBM Plex Mono',monospace;color:var(--muted);font-size:.72rem;margin-right:8px}
+  main{padding:56px 56px 120px;max-width:760px}
+  section{margin-bottom:78px;scroll-margin-top:78px}
+  .sec-head{margin-bottom:26px}
+  .sec-num{font-family:'IBM Plex Mono',monospace;font-size:.78rem;letter-spacing:.18em;color:var(--accent);font-weight:500;display:block;margin-bottom:10px}
+  h2{font-family:'Gowun Batang',serif;font-weight:700;font-size:clamp(1.7rem,3.4vw,2.3rem);line-height:1.3;letter-spacing:-.01em;color:var(--ink)}
+  h3{font-family:'Gowun Batang',serif;font-weight:700;font-size:1.28rem;margin:34px 0 12px;color:var(--ink);padding-bottom:8px;border-bottom:1px dashed var(--line)}
+  p{margin:0 0 16px;color:var(--ink-soft)}
+  main p strong,main li strong{color:var(--ink);font-weight:600}
+  .lead{font-size:1.12rem;color:var(--ink);line-height:1.9;font-weight:400}
+  .term{color:var(--blue);font-weight:600;border-bottom:1.5px dotted var(--blue);cursor:help}
+  ul,ol{margin:0 0 18px;padding-left:22px;color:var(--ink-soft)}
+  li{margin-bottom:9px}
+  ul li::marker{color:var(--accent)}
+  .box{border-radius:12px;padding:20px 22px 18px;margin:24px 0;font-size:.96rem;line-height:1.78;position:relative;border:1px solid transparent}
+  .box .tag{font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500;display:inline-flex;align-items:center;gap:7px;margin-bottom:10px}
+  .box.ex{background:linear-gradient(180deg,#fbf4ea,#f7ecdc);border-color:var(--accent-soft)}
+  .box.ex .tag{color:var(--accent)}
+  .box.note{background:var(--blue-soft);border-color:#c5d6dd}
+  .box.note .tag{color:var(--blue)}
+  .box.warn{background:var(--red-soft);border-color:#e3c4bf}
+  .box.warn .tag{color:var(--red)}
+  .box p:last-child{margin-bottom:0}
+  .box .calc{font-family:'IBM Plex Mono',monospace;background:rgba(33,29,23,.06);border-radius:7px;padding:10px 14px;margin:10px 0;font-size:.88rem;color:var(--ink);overflow-x:auto;white-space:pre-line}
+  .pills{display:flex;flex-direction:column;gap:12px;margin:22px 0}
+  .pill{display:flex;gap:14px;align-items:flex-start;background:var(--paper-2);border-radius:10px;padding:16px 18px;border-left:3px solid var(--accent)}
+  .pill .pn{font-family:'Gowun Batang',serif;font-size:1.5rem;color:var(--accent);font-weight:700;line-height:1;min-width:28px}
+  .pill .pt{font-weight:600;color:var(--ink);margin-bottom:3px}
+  .pill .pd{font-size:.9rem;color:var(--ink-soft);line-height:1.6}
+  figure{margin:28px 0;text-align:center}
+  figure svg{max-width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+  figcaption{font-size:.82rem;color:var(--muted);margin-top:10px;font-family:'IBM Plex Mono',monospace;letter-spacing:.03em}
+  .tbl{width:100%;border-collapse:collapse;margin:22px 0;font-size:.92rem;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+  .tbl th{background:var(--ink);color:var(--paper);padding:11px 14px;text-align:left;font-weight:500;font-size:.85rem}
+  .tbl td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink-soft)}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl tr:nth-child(even) td{background:var(--paper-2)}
+  .glossary dt{font-weight:600;color:var(--blue);margin-top:14px}
+  .glossary dd{margin:2px 0 0;color:var(--ink-soft);font-size:.95rem}
+  .div{display:flex;align-items:center;gap:14px;margin:60px 0;color:var(--muted)}
+  .div::before,.div::after{content:"";flex:1;height:1px;background:var(--line)}
+  .div span{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.25em}
+  footer{background:#1c1812;color:#b7ad99;padding:54px 24px;text-align:center;font-size:.86rem;line-height:1.8}
+  footer .ft-title{font-family:'Gowun Batang',serif;color:var(--paper);font-size:1.15rem;margin-bottom:14px}
+  footer a{color:var(--accent);text-decoration:none}
+  .disclaimer{background:var(--paper-2);border:1px dashed var(--line);border-radius:12px;padding:18px 20px;margin:30px 0;font-size:.86rem;color:var(--muted);line-height:1.7}
+  .disclaimer b{color:var(--ink-soft)}
+  #toTop{position:fixed;bottom:26px;right:26px;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--paper);border:none;font-size:1.1rem;cursor:pointer;display:none;z-index:150;box-shadow:var(--shadow)}
+  #toTop:hover{background:var(--accent)}
+  @media(max-width:900px){
+    .shell{grid-template-columns:1fr}
+    .sidetoc{position:fixed;top:60px;left:0;width:280px;height:calc(100vh - 60px);background:var(--paper);z-index:180;transform:translateX(-100%);transition:transform .25s;box-shadow:var(--shadow)}
+    .sidetoc.open{transform:translateX(0)}
+    main{padding:34px 22px 90px;max-width:100%}
+    .topbar .toc-toggle{display:block}
+  }
+  @media(min-width:901px){.topbar .toc-toggle{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav class="topbar">
+  <div class="brand">주도주 매매 <b>핵심 가이드</b></div>
+  <button class="toc-toggle" id="tocToggle">목차 ☰</button>
+</nav>
+
+<header class="hero">
+  <svg class="candles" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g stroke="#c1521b" stroke-width="3" fill="none">
+      <line x1="120" y1="180" x2="120" y2="420"/><rect x="108" y="250" width="24" height="120" fill="#c1521b"/>
+      <line x1="220" y1="150" x2="220" y2="380"/><rect x="208" y="200" width="24" height="100" fill="none"/>
+      <line x1="320" y1="220" x2="320" y2="460"/><rect x="308" y="300" width="24" height="90" fill="#c1521b"/>
+      <line x1="420" y1="120" x2="420" y2="360"/><rect x="408" y="170" width="24" height="120" fill="none"/>
+      <line x1="520" y1="100" x2="520" y2="330"/><rect x="508" y="150" width="24" height="110" fill="#c1521b"/>
+      <line x1="620" y1="160" x2="620" y2="400"/><rect x="608" y="210" width="24" height="120" fill="none"/>
+      <line x1="720" y1="80"  x2="720" y2="300"/><rect x="708" y="120" width="24" height="110" fill="#c1521b"/>
+      <line x1="820" y1="140" x2="820" y2="370"/><rect x="808" y="190" width="24" height="120" fill="none"/>
+      <line x1="920" y1="60"  x2="920" y2="280"/><rect x="908" y="100" width="24" height="120" fill="#c1521b"/>
+      <line x1="1020" y1="120" x2="1020" y2="350"/><rect x="1008" y="170" width="24" height="110" fill="none"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <div class="kicker">Trading Study Guide · 단타 &amp; 스윙</div>
+    <h1>주도주를 사고<br><span class="em">기술로 파는</span> 법</h1>
+    <p class="sub">한 권의 실전 트레이딩 책을 전체적으로 읽고, 그 핵심 개념·매매 기법을 처음 보는 사람도 따라올 수 있도록 직접 만든 예제와 그림으로 다시 정리했습니다. 마인드셋부터 종목 선정, 진입·청산, 과열 신호, 리스크 관리, 스윙 전략까지.</p>
+    <div class="meta">
+      <div><b>16</b>개 섹션</div>
+      <div><b>핵심 기법</b> 눌림·돌파·상따·종베·스윙</div>
+      <div><b>직접 제작</b> 예제 &amp; 다이어그램</div>
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL<span>↓</span></div>
+</header>
+
+<div class="shell">
+  <aside class="sidetoc" id="sidetoc">
+    <h4>목차</h4>
+    <a href="#s0"><span class="n">00</span>이 가이드에 대하여</a>
+    <a href="#s1"><span class="n">01</span>매매는 기술이다 — 마인드셋</a>
+    <a href="#s2"><span class="n">02</span>변하지 않는 3원칙</a>
+    <a href="#s3"><span class="n">03</span>주도주·대장주와 테마 추적</a>
+    <a href="#s4"><span class="n">04</span>눌림매매</a>
+    <a href="#s5"><span class="n">05</span>돌파매매와 쌍봉</a>
+    <a href="#s6"><span class="n">06</span>상한가 따라잡기</a>
+    <a href="#s7"><span class="n">07</span>종가 베팅</a>
+    <a href="#s8"><span class="n">08</span>시초가별 매매 전략</a>
+    <a href="#s9"><span class="n">09</span>VI 활용</a>
+    <a href="#s10"><span class="n">10</span>프로그램 매매 신호</a>
+    <a href="#s11"><span class="n">11</span>고점 징후 — 과열의 신호</a>
+    <a href="#s12"><span class="n">12</span>5% 룰과 비중 조절</a>
+    <a href="#s13"><span class="n">13</span>스윙매매 — 직장인 전략</a>
+    <a href="#s14"><span class="n">14</span>한눈에 보는 요약</a>
+    <a href="#s15"><span class="n">15</span>용어 사전</a>
+  </aside>
+
+  <main>
+
+    <section id="s0">
+      <div class="sec-head"><span class="sec-num">00 · 시작하기 전에</span><h2>이 가이드에 대하여</h2></div>
+      <p class="lead">이 문서는 한 권의 주식 실전 매매서를 전체적으로 읽고, 그 <strong>개념과 기법을 제 언어로 다시 풀어 쓰고, 직접 만든 예제·그림을 더한 학습용 정리본</strong>입니다. 원문을 그대로 옮긴 것이 아니라 핵심 원리를 이해하기 쉽게 재구성한 자료입니다.</p>
+      <p>원서는 크게 세 갈래로 짜여 있습니다 — ① 저자의 성장 서사를 담은 <b>에피소드</b>(동기 부여), ② 마인드셋부터 진입·청산까지의 <b>실전 매매 기법</b>(본체), ③ 시장 테마와 그 대표 종목들을 정리한 <b>테마주 사전(부록)</b>. 이 가이드는 그중 ②의 ‘기법과 원리’를 중심으로, 누구나 적용할 수 있는 형태로 옮겼습니다.</p>
+      <p>트레이딩 용어가 낯선 분도 따라올 수 있도록, 어려운 단어에는 <span class="term">밑줄</span>로 표시하고 맨 아래 <a href="#s15" style="color:var(--accent)">용어 사전</a>에 뜻을 모아 두었습니다. 각 기법마다 <b>예제 박스</b>(주황), <b>초보 노트</b>(파랑), <b>주의 박스</b>(빨강)를 두어 핵심을 짚었어요.</p>
+      <div class="disclaimer">
+        <b>투자 위험 고지.</b> 이 자료에 나오는 단타·스윙 기법은 변동성이 매우 큰 단기 매매 방식으로, 손실 위험이 큽니다. 모든 수치·예제는 개념 설명을 위한 가상의 예시일 뿐 수익을 보장하지 않습니다. 실제 투자 판단과 책임은 전적으로 본인에게 있으며, 본 자료는 교육 목적의 정리이지 투자 권유가 아닙니다.
+      </div>
+    </section>
+
+    <div class="div"><span>PART 1 · 태도</span></div>
+
+    <section id="s1">
+      <div class="sec-head"><span class="sec-num">01 · 마인드셋</span><h2>매매는 ‘예술’이 아니라 ‘기술’이다</h2></div>
+      <p class="lead">많은 사람이 ‘예술적인 매매’, 완벽한 한 방을 꿈꿉니다. 하지만 예술가는 노력한다고 누구나 되지 못해도, <strong>기술자는 반복 학습과 시행착오를 거치면 누구나 될 수 있습니다.</strong></p>
+      <p>그래서 트레이딩을 대하는 첫 번째 자세는 “완벽한 매매는 없다”는 사실을 인정하는 것입니다. 매수도 기술, 매도도 기술 — 정해진 원칙을 반복 가능한 형태로 익히는 일이 핵심입니다. 주식을 ‘학문’처럼 정답 찾기로 접근하면 길을 잃기 쉽습니다.</p>
+      <h3>전업(專業)의 함정</h3>
+      <p>투자자 상당수가 ‘원금 회복’을 목표로 무리하게 매매에 뛰어듭니다. 빨리 만회하려고 <span class="term">신용·미수</span> 같은 레버리지를 쓰면, 한 번은 통할지 몰라도 결국 건강과 돈을 함께 잃기 쉽습니다.</p>
+      <div class="box warn">
+        <span class="tag">⚠ 주의</span>
+        <p><b>수익 모델 없이 전업부터 하지 말 것.</b> 직장을 그만두고 매매에 ‘올인’하기 전에 반드시 선행되어야 하는 건 <b>생활의 안정</b>입니다. 매달 들어오는 수입(파이프라인)이 있을 때와 없을 때, 같은 차트 앞에서도 마음가짐이 완전히 달라집니다. 조급함은 가장 비싼 비용입니다.</p>
+      </div>
+      <div class="box note">
+        <span class="tag">ℹ 초보 노트</span>
+        <p>요즘은 <span class="term">대체거래소(ATS)</span> 도입으로 정규장(오전 9시~오후 3시 30분) 밖에서도 매매 가능 시간이 늘어, 직장인도 출근 전·퇴근 후에 트레이딩 연습을 할 수 있는 환경이 됐습니다. 그러니 더더욱 “직장을 유지하며 기술을 먼저 익히고, 그다음에 전업을 고민”하는 순서가 합리적입니다.</p>
+      </div>
+    </section>
+
+    <section id="s2">
+      <div class="sec-head"><span class="sec-num">02 · 원칙</span><h2>변하지 않는 3가지 원칙</h2></div>
+      <p>시장의 테마와 종목은 계속 바뀌지만, 살아남는 사람의 태도에는 변하지 않는 공통점이 있습니다. 단타 매매에서 절대 놓치면 안 되는 세 가지입니다.</p>
+      <div class="pills">
+        <div class="pill"><div class="pn">1</div><div><div class="pt">손절 원칙을 먼저 정한다</div><div class="pd">진입하기 전에 “여기까지 떨어지면 판다”는 가격을 먼저 정합니다. 이유 없이 버티는 ‘존버’가 계좌를 한 방에 무너뜨립니다.</div></div></div>
+        <div class="pill"><div class="pn">2</div><div><div class="pt">이유 있는 종목만 산다</div><div class="pd">왜 오르는지 설명할 수 없는 종목은 사지 않습니다. 테마·수급·차트 중 최소 하나는 명확한 근거가 있어야 합니다.</div></div></div>
+        <div class="pill"><div class="pn">3</div><div><div class="pt">어려운 매매를 좇지 않는다</div><div class="pd">복잡하고 어려운 매매가 더 큰 수익을 주는 게 아닙니다. 단순하고 반복 가능한 패턴에서 꾸준히 떼는 것이 누적 수익을 만듭니다.</div></div></div>
+      </div>
+      <div class="box note">
+        <span class="tag">ℹ 초보 노트</span>
+        <p>“영어 시간엔 영어만” — 즉 <b>한 번에 한 가지 매매법에 집중</b>하라는 뜻입니다. 눌림·돌파·상따·종베를 동시에 어설프게 다루면 어느 것도 늘지 않습니다. 한 기법을 몸에 밸 때까지 반복한 뒤 다음으로 넘어가세요.</p>
+      </div>
+    </section>
+
+    <div class="div"><span>PART 2 · 종목</span></div>
+
+    <section id="s3">
+      <div class="sec-head"><span class="sec-num">03 · 종목 선정</span><h2>주도주·대장주와 테마 추적</h2></div>
+      <p class="lead">단타의 8할은 <strong>‘무엇을 살까’</strong>에서 결정됩니다. 같은 기법을 써도 종목을 잘못 고르면 무용지물이에요.</p>
+      <h3>개념 잡기</h3>
+      <ul>
+        <li><b>주도주</b> — 그 시점 시장의 돈과 관심이 몰리는 <span class="term">테마</span>·업종을 이끄는 종목군. “지금 시장이 어디를 보고 있나”를 알려줍니다.</li>
+        <li><b>대장주</b> — 그 주도 테마 안에서 <b>가장 먼저, 가장 강하게</b> 움직이는 1등 종목. 보통 상한가나 최고 상승률·거래대금으로 드러납니다.</li>
+      </ul>
+      <p>핵심은 <strong>대장을 매매하라</strong>는 것입니다. 2등·3등(후발주)은 대장이 쉴 때 잠깐 따라 오르지만, 조정이 오면 가장 먼저, 가장 깊게 빠집니다.</p>
+      <h3>모멘텀 플레이 — ‘지금 가장 센 흐름’에 올라타기</h3>
+      <p>모멘텀 플레이는 새로운 재료로 강하게 출발한 주도 테마의 <b>초기·중기 흐름</b>에 동참하는 방식입니다. 테마는 보통 ‘발생 → 확산 → 과열 → 소멸’의 수명을 가지므로, <b>발생·확산 국면의 대장</b>을 노리고 과열 신호가 보이면 비중을 줄입니다.</p>
+      <table class="tbl">
+        <thead><tr><th>단서</th><th>무엇을 보나</th></tr></thead>
+        <tbody>
+          <tr><td>거래대금 상위</td><td>오늘 돈이 가장 많이 몰린 종목 = 시장의 관심</td></tr>
+          <tr><td>상승률 상위 · 상한가</td><td>테마의 ‘진짜 대장’이 누구인지 가장 빠르게 노출</td></tr>
+          <tr><td>뉴스·테마 묶음</td><td>같은 재료로 여러 종목이 동시에 오르면 ‘테마 형성’ 신호</td></tr>
+          <tr><td>매물대(저항) 유무</td><td>위에 쌓인 매물이 적은 종목이 더 가볍게 올라감</td></tr>
+        </tbody>
+      </table>
+      <h3>나만의 ‘테마 지도’를 만들어라</h3>
+      <p>원서가 60여 쪽의 <b>테마주 사전</b>을 부록으로 둔 이유가 여기 있습니다. 정책·산업·이슈마다 ‘어떤 종목들이 묶여 함께 움직이는지’를 미리 정리해 두면, 재료가 터졌을 때 <b>누가 대장인지 즉시 판단</b>할 수 있습니다. 다만 테마와 대표 종목은 시기에 따라 계속 바뀌므로, 남이 만든 목록을 외우기보다 <b>스스로 업데이트하는 습관</b>이 중요합니다.</p>
+      <div class="box note">
+        <span class="tag">ℹ 초보 노트 — 테마 지도 만드는 법</span>
+        <p>① 매일 상승률·거래대금 상위 종목을 기록 → ② 같은 재료로 묶이는 그룹을 ‘테마’로 메모 → ③ 각 테마의 대장과 후발주를 구분 → ④ 재료의 ‘지속성’(일회성 뉴스인지, 정책처럼 길게 가는지) 표시. 이 노트가 쌓이면 그것이 곧 살아 있는 나만의 테마 사전이 됩니다.</p>
+      </div>
+      <div class="box ex">
+        <span class="tag">▶ 예제 — 대장 vs 후발주</span>
+        <p>가상의 ‘전력설비’ 테마가 형성됐다고 합시다. A전기가 9시 30분에 상한가에 진입하고 거래대금 1위. B전선은 +8%, C중전기는 +5%.</p>
+        <p>여기서 대장은 <b>A전기</b>입니다. 오후에 테마가 식자 A는 +18%를 지키는데 B·C는 +2%까지 밀렸습니다. <b>“대장을 빼앗긴 후발주”</b>는 위에 매물이 쌓여 저항이 되고, 반등도 약합니다 — 같은 테마라도 대장만 골라야 하는 이유입니다.</p>
+      </div>
+    </section>
+
+    <div class="div"><span>PART 3 · 진입 기법</span></div>
+
+    <section id="s4">
+      <div class="sec-head"><span class="sec-num">04 · 기법</span><h2>눌림매매</h2></div>
+      <p class="lead">강하게 오른 주도주가 <strong>잠깐 쉬며(눌림) 다시 오를 자리</strong>를 노리는, 단타의 가장 기본기.</p>
+      <p>강한 상승 뒤에는 차익 실현 매물이 나오며 주가가 살짝 밀립니다. 이 ‘눌림’이 <b>지지선(이전 저항이었던 자리, 이평선, 거래량이 터졌던 가격대)</b>에서 멈추고 다시 거래량을 동반해 올라설 때가 진입 타이밍입니다.</p>
+      <figure>
+        <svg viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg">
+          <line x1="40" y1="240" x2="540" y2="240" stroke="#ddd2bd"/><line x1="40" y1="40" x2="40" y2="240" stroke="#ddd2bd"/>
+          <line x1="40" y1="170" x2="540" y2="170" stroke="#274b63" stroke-dasharray="5 4" stroke-width="1.5"/>
+          <text x="46" y="162" fill="#274b63" font-size="11" font-family="monospace">지지선(눌림 자리)</text>
+          <polyline points="60,225 110,150 160,110 200,130 245,165 290,168 340,120 400,80 470,60" fill="none" stroke="#c1521b" stroke-width="2.5"/>
+          <circle cx="267" cy="167" r="16" fill="none" stroke="#3f6b3a" stroke-width="2"/>
+          <text x="225" y="205" fill="#3f6b3a" font-size="11" font-family="monospace">① 눌림 → 지지 확인</text>
+          <text x="300" y="100" fill="#c1521b" font-size="11" font-family="monospace">② 거래량 동반 재상승</text>
+          <polygon points="290,168 285,178 295,178" fill="#3f6b3a"/>
+        </svg>
+        <figcaption>눌림매매의 기본 구조 (직접 작성한 개념도)</figcaption>
+      </figure>
+      <h3>진입·청산의 뼈대</h3>
+      <ol>
+        <li><b>대상</b>: 오늘(또는 전일) 강하게 오른 주도주·대장주</li>
+        <li><b>진입</b>: 지지선 근처까지 눌렸다가 <b>거래량이 다시 붙으며</b> 반등할 때</li>
+        <li><b>손절</b>: 지지선을 거래량 동반해 ‘이탈’하면 즉시 (이유가 깨졌으므로)</li>
+        <li><b>익절</b>: 직전 고점 부근 또는 미리 정한 목표 수익률</li>
+      </ol>
+      <div class="box ex">
+        <span class="tag">▶ 예제</span>
+        <p>대장주 D가 10,000원 → 11,500원까지 오른 뒤 10,200원까지 눌렸습니다. 10,000원은 오전에 거래량이 크게 터진 ‘지지’ 자리.</p>
+        <p>10,200원에서 거래량이 다시 붙으며 양봉이 나와 진입. <b>손절</b>은 9,950원(지지 이탈), <b>목표</b>는 직전 고점 11,500원. 손실 위험 약 −2.5% 대 기대 수익 +12.7% → <span class="term">손익비</span>가 유리한 자리입니다.</p>
+      </div>
+      <div class="box warn">
+        <span class="tag">⚠ 주의</span>
+        <p>‘눌림’과 ‘추세 붕괴’는 한 끗 차이입니다. 거래량 없이 슬금슬금 흘러내리면 눌림이 아니라 하락 전환일 수 있어요. <b>반등에 거래량이 실리는지</b>가 둘을 가르는 기준입니다.</p>
+      </div>
+    </section>
+
+    <section id="s5">
+      <div class="sec-head"><span class="sec-num">05 · 기법</span><h2>돌파매매와 쌍봉</h2></div>
+      <p class="lead">저항(전고점·매물대)을 <strong>거래량과 함께 뚫고 올라설 때</strong> 올라타는 기법. 못 뚫으면? 그게 바로 ‘쌍봉’입니다.</p>
+      <p>주가가 어떤 가격대에서 두 번 막히면, 그 자리는 강한 저항이 됩니다. 핵심은 단순합니다 — <b>돌파에 성공하면 매수, 돌파에 실패하면 위험 신호(쌍봉)</b>.</p>
+      <figure>
+        <svg viewBox="0 0 560 260" xmlns="http://www.w3.org/2000/svg">
+          <line x1="40" y1="220" x2="540" y2="220" stroke="#ddd2bd"/>
+          <line x1="50" y1="100" x2="270" y2="100" stroke="#9a2b25" stroke-dasharray="5 4"/><text x="55" y="92" fill="#9a2b25" font-size="11" font-family="monospace">저항(전고점)</text>
+          <polyline points="60,200 110,110 150,140 200,108 250,60" fill="none" stroke="#3f6b3a" stroke-width="2.5"/>
+          <text x="120" y="245" fill="#3f6b3a" font-size="12" font-family="monospace">돌파 성공 → 매수</text>
+          <line x1="320" y1="90" x2="540" y2="90" stroke="#9a2b25" stroke-dasharray="5 4"/>
+          <polyline points="330,200 370,95 405,150 445,96 490,180" fill="none" stroke="#9a2b25" stroke-width="2.5"/>
+          <text x="362" y="80" fill="#9a2b25" font-size="13" font-family="monospace">M</text>
+          <text x="360" y="245" fill="#9a2b25" font-size="12" font-family="monospace">돌파 실패 = 쌍봉</text>
+        </svg>
+        <figcaption>돌파 성공(좌) vs 쌍봉(우) — 직접 작성한 개념도</figcaption>
+      </figure>
+      <ul>
+        <li><b>좋은 돌파</b>: 평소보다 큰 거래량을 동반하고, 돌파 후 그 자리를 ‘지지’로 바꿔 눌리지 않음.</li>
+        <li><b>가짜 돌파</b>: 거래량 없이 잠깐 넘었다가 도로 밀림 → 물리기 쉬움.</li>
+        <li><b>쌍봉(M자)</b>: 같은 고점에서 두 번째도 못 뚫고 내려오면 매도/관망. 두 번째 봉이 첫 봉보다 거래량이 약하면 신뢰도가 더 높아집니다.</li>
+      </ul>
+      <div class="box note">
+        <span class="tag">ℹ 초보 노트</span>
+        <p>돌파매매에서 가장 흔한 실수는 <b>돌파를 ‘미리’ 예측해 사두는 것</b>입니다. 뚫는 걸 ‘확인’하고 들어가야 가짜 돌파에 당하지 않습니다. 한 박자 늦더라도 확인이 우선입니다.</p>
+      </div>
+    </section>
+
+    <section id="s6">
+      <div class="sec-head"><span class="sec-num">06 · 기법</span><h2>상한가 따라잡기 (상따)</h2></div>
+      <p class="lead">가장 강한 종목, 즉 <strong>상한가에 진입하는 대장주를 따라 사는</strong> 공격적 기법. 수익도 손실도 빠릅니다.</p>
+      <p>상한가에 안착하는 종목은 그날 시장에서 가장 센 종목입니다. ‘상따’는 상한가 직전 또는 상한가가 풀렸다 다시 잠길 때 올라타, 다음 날 <span class="term">갭 상승</span>을 노리는 매매입니다.</p>
+      <h3>대상 종목 선별의 핵심</h3>
+      <table class="tbl">
+        <thead><tr><th>좋은 상따 대상</th><th>피해야 할 대상</th></tr></thead>
+        <tbody>
+          <tr><td>명확한 테마의 대장주</td><td>이유 없이 오른 ‘세력주’ 느낌</td></tr>
+          <tr><td>위에 매물대(저항)가 적음</td><td>위에 큰 매물대가 쌓여 있음</td></tr>
+          <tr><td>거래량 동반, 강하게 잠김</td><td>거래량 약하고 자주 풀림</td></tr>
+          <tr><td>장 초·중반 상한가</td><td>장 마감 직전 급하게 만든 상한가</td></tr>
+        </tbody>
+      </table>
+      <div class="box warn">
+        <span class="tag">⚠ 주의 — 가장 위험한 기법</span>
+        <p>상한가가 ‘풀리면’(매도 물량에 상한가가 깨지면) 순식간에 큰 손실로 이어집니다. 그래서 상따는 <b>손절을 1초 만에 실행할 수 있는 사람</b>만 해야 합니다. 미련을 두는 순간 −20%도 가능합니다.</p>
+      </div>
+      <div class="box ex">
+        <span class="tag">▶ 예제</span>
+        <p>대장주 E가 14시에 상한가(+30%) 진입, 거래량 폭발, 위 매물대 거의 없음. 상따로 진입 후 종가까지 상한가 유지 → 다음 날 +12% 갭으로 시작, 분할 매도.</p>
+        <p>반대 시나리오: 상한가가 한 번 풀리며 잔량이 얇아짐 → <b>원칙대로 즉시 손절(-3%)</b>. “다시 잠기겠지” 하는 기대가 가장 비쌉니다.</p>
+      </div>
+    </section>
+
+    <section id="s7">
+      <div class="sec-head"><span class="sec-num">07 · 기법</span><h2>종가 베팅 (종베)</h2></div>
+      <p class="lead">장 마감 직전에 사서 <strong>다음 날 갭 상승을 노리는</strong> 오버나잇 매매. 직장인에게도 현실적인 기법입니다.</p>
+      <p>그날 강하게 마감하는 주도주는 다음 날 시초가가 높게 출발할 가능성이 있습니다. 종가 베팅은 마감 무렵(보통 15시~동시호가) 진입해 익일 시초가나 초반 상승에서 청산합니다.</p>
+      <h3>어떤 종목을 종베 대상으로?</h3>
+      <ul>
+        <li>오늘 <b>주도 테마의 대장주</b>로, 종가까지 강하게 마감하는 종목</li>
+        <li>장중 눌림 없이 <b>고점 부근에서 거래량을 유지</b>한 종목</li>
+        <li>다음 날 이어질 <b>재료·테마</b>가 살아 있는 종목</li>
+      </ul>
+      <div class="box warn">
+        <span class="tag">⚠ 피해야 할 종가 베팅</span>
+        <p>장 마감 직전에 ‘급하게 만들어진’ 상승, 거래량이 빠지며 꼬리를 단 종목, 이미 며칠 연속 오른 ‘고점 피로’ 종목은 다음 날 <b>갭 하락</b> 위험이 큽니다. 종베는 ‘오버나잇 리스크(밤사이 악재)’를 떠안는 매매임을 잊지 마세요.</p>
+      </div>
+      <div class="box ex">
+        <span class="tag">▶ 예제</span>
+        <p>대장주 F가 +15%로 종가까지 강하게 마감, 거래량 유지, 테마 지속. 종가에 비중 20%만 베팅. 다음 날 +6% 갭 출발 → 시초가에 절반, 초반 상승에서 절반 청산.</p>
+        <p><b>핵심은 ‘비중’입니다.</b> 갭 하락 가능성이 늘 있으므로, 한 종목에 몰아넣지 않습니다.</p>
+      </div>
+    </section>
+
+    <section id="s8">
+      <div class="sec-head"><span class="sec-num">08 · 기법</span><h2>시초가별 매매 전략</h2></div>
+      <p class="lead">전일 강했던 종목이라도, <strong>오늘 ‘어떻게 출발하느냐’</strong>에 따라 대응이 완전히 달라집니다.</p>
+      <p>특히 <b>전일 상한가·강세 종목</b>을 다음 날 매매할 때, 시초가의 위치(갭의 크기)는 그날 수급의 온도를 알려주는 첫 신호입니다. 무작정 사는 게 아니라, 출발 유형별로 시나리오를 미리 정해 둡니다.</p>
+      <table class="tbl">
+        <thead><tr><th>시초가 출발</th><th>해석</th><th>대응(일반론)</th></tr></thead>
+        <tbody>
+          <tr><td>보합(±0% 부근)</td><td>매수·매도 균형, 위기이자 기회</td><td>장 초반 방향(거래량) 확인 후 대응</td></tr>
+          <tr><td>+5% 내외 강세 출발</td><td>수급이 이어짐</td><td>초반 눌림에서 분할 진입, 손절 짧게</td></tr>
+          <tr><td>약세(마이너스) 출발</td><td>차익 매물 우위 — ‘약상’</td><td>지지 확인되면 반등(약상매매), 아니면 관망</td></tr>
+          <tr><td>큰 폭 갭상(+10% 이상)</td><td>과열·고점 부담</td><td>추격 금지, 보유분 분할 매도 관점</td></tr>
+        </tbody>
+      </table>
+      <div class="box note">
+        <span class="tag">ℹ 초보 노트 — ‘약상매매’란?</span>
+        <p>전일 강했던 종목이 다음 날 <b>약하게(마이너스) 출발</b>했다가, 지지선에서 반등하는 흐름을 노리는 매매입니다. 잘 맞으면 싸게 잡지만, ‘추세가 꺾인 약세’와 구분이 어려워 <b>지지·거래량 확인</b>이 필수입니다. 초보는 보합·강세 출발부터 연습하는 편이 안전합니다.</p>
+      </div>
+      <div class="box ex">
+        <span class="tag">▶ 예제 — 보합 출발</span>
+        <p>전일 상한가였던 G가 오늘 +1%(보합권)로 출발. 9시 5분 거래량이 붙으며 전일 고점을 돌파 → 진입. 손절은 시가 아래, 목표는 +7%. <b>‘출발만 보고 사지 않고, 출발 후 첫 신호를 확인’</b>한 것이 핵심입니다.</p>
+      </div>
+    </section>
+
+    <div class="div"><span>PART 4 · 도구와 수급</span></div>
+
+    <section id="s9">
+      <div class="sec-head"><span class="sec-num">09 · 도구</span><h2>VI(변동성 완화장치) 활용</h2></div>
+      <p class="lead">주가가 짧은 시간에 크게 출렁이면 약 2분간 거래를 멈추는 안전장치 — 이걸 ‘신호’로 읽는 법.</p>
+      <p><span class="term">VI</span>는 주가가 일정 폭(정적 VI 기준 약 ±10%) 급등·급락하면 발동되어, 약 2분간 단일가(동시호가) 후 거래가 재개됩니다. 이 발동 횟수와 방향이 ‘힘의 단서’가 됩니다.</p>
+      <table class="tbl">
+        <thead><tr><th>상황</th><th>해석 / 대응(일반론)</th></tr></thead>
+        <tbody>
+          <tr><td>1차 상승 VI</td><td>아직 힘이 있는 구간 — 상황 따라 자율적 대응</td></tr>
+          <tr><td>2차 상승 VI</td><td>과열 신호 — 신규 매수는 지양, 매도 관점으로</td></tr>
+          <tr><td>1차 하락 VI</td><td>손절 또는 관망 — 추세 꺾임 가능</td></tr>
+          <tr><td>2차 하락 VI</td><td>과도한 낙폭 → 반등 노린 분할 매수 관점(단, 대형 악재 시 매매 제한)</td></tr>
+        </tbody>
+      </table>
+      <div class="box note">
+        <span class="tag">ℹ 초보 노트</span>
+        <p>VI는 ‘사라/팔라’는 신호가 아니라 <b>과열·과랭의 온도계</b>로 보는 게 안전합니다. 특히 큰 악재가 터진 상황의 하락 VI는 ‘반등’보다 ‘추가 하락’으로 이어지기 쉬우니, 이럴 땐 무조건 관망 모드로 전환하세요.</p>
+      </div>
+    </section>
+
+    <section id="s10">
+      <div class="sec-head"><span class="sec-num">10 · 수급</span><h2>프로그램 매매 신호 읽기</h2></div>
+      <p class="lead">기관·외국인의 대량 자동 주문(<span class="term">프로그램 매매</span>) 흐름은 주가의 ‘변곡점’을 미리 귀띔해 줍니다.</p>
+      <p>프로그램 매수/매도 누적치가 방향을 틀 때, 종종 주가도 함께 방향을 바꿉니다. 특히 <b>지수 관련 대형주·바스켓 편입 종목</b>은 프로그램 영향을 크게 받습니다.</p>
+      <ul>
+        <li><b>프로그램 매수 유입 + 주가 상승</b> → 추세에 힘이 실림</li>
+        <li><b>프로그램 매도 출회에도 주가가 버팀/상승</b> → 개인·기타 매수세가 강하다는 뜻 → 오히려 강세 신호일 수 있음</li>
+        <li><b>프로그램 누적의 ‘방향 전환’</b> → 단기 변곡(고점·저점) 단서</li>
+      </ul>
+      <div class="box note">
+        <span class="tag">ℹ 초보 노트</span>
+        <p>프로그램 데이터는 ‘단독 신호’가 아니라 <b>차트·거래량과 함께</b> 봐야 합니다. 매도가 나오는데도 주가가 안 빠진다면, 그건 “누가 받아주고 있다”는 정보입니다.</p>
+      </div>
+    </section>
+
+    <div class="div"><span>PART 5 · 위험 관리</span></div>
+
+    <section id="s11">
+      <div class="sec-head"><span class="sec-num">11 · 과열</span><h2>고점 징후 — 과열의 신호</h2></div>
+      <p class="lead">사는 기술만큼 중요한 건 <strong>‘언제 팔고 빠지느냐’</strong>입니다. 시장이 정점에 가까워지면 늘 비슷한 신호가 나타납니다.</p>
+      <p>주가의 고점은 ‘실적’이 아니라 ‘심리’가 만듭니다. 더 살 사람이 남지 않을 때가 천장이죠. 그래서 <b>대중의 과열(FOMO)</b>이 정점에 달하는 순간이 역설적으로 가장 위험합니다.</p>
+      <h3>흔한 천장 신호들</h3>
+      <ul>
+        <li><b>수익 인증 열풍</b> — 평소 주식 안 하던 사람까지 “얼마 벌었다” 인증을 쏟아낼 때</li>
+        <li><b>“회사 그만둡니다” 류의 기사·게시물</b>이 화제가 될 때</li>
+        <li><b>실적은 그대로인데 주가만</b> 가파르게 더 오를 때(밸류에이션 괴리)</li>
+        <li>증권사 ‘매도(sell)’ 의견이 나와도 <b>잠깐 빠졌다 다시 신고가</b>를 낼 때(막판 과열)</li>
+        <li>하루에도 <b>상승 VI가 여러 번</b> 발동하며 변동성이 극대화될 때</li>
+      </ul>
+      <div class="box warn">
+        <span class="tag">⚠ 주의 — 확신이 들 때가 위험하다</span>
+        <p>“이건 무조건 더 간다”는 확신이 시장 전체에 퍼질 때, 그 확신을 가진 사람들은 이미 ‘다 산 사람들’입니다. 더 살 사람이 없으니 다음은 하락뿐. 그래서 <b>확신이 최고조일 때 분할 매도로 비중을 줄이는</b> 역발상이 필요합니다.</p>
+      </div>
+      <div class="box ex">
+        <span class="tag">▶ 예제 — 과열의 끝</span>
+        <p>가상의 인기주 H가 몇 달째 급등하며 커뮤니티에 ‘+2,000% 인증샷’이 도배됩니다. 실적은 부진한데 “남들 다 버는데 나만 안 샀다”는 FOMO로 막판 개인 매수가 몰립니다. 이때가 분할 청산 구간 — <b>대중이 가장 흥분할 때 조용히 비중을 줄이는</b> 것이 고수의 매도입니다.</p>
+      </div>
+    </section>
+
+    <section id="s12">
+      <div class="sec-head"><span class="sec-num">12 · 리스크</span><h2>5% 룰과 비중 조절</h2></div>
+      <p class="lead">기법보다 중요한 건 <strong>‘얼마를, 어떻게 나눠’ 사느냐</strong>입니다. 같은 5% 움직임이라도 진입 방식에 따라 결과가 달라집니다.</p>
+      <h3>① 단일 매수(심플)</h3>
+      <p>한 번에 전액을 사고, 목표 수익률(예: +5%)에서 익절합니다. 단순하고 심리적 부담이 적어 <b>초보에게 적합</b>합니다.</p>
+      <div class="box ex">
+        <span class="tag">▶ 예제 — 단일 매수</span>
+        <div class="calc">매수금 3,000,000원 · 목표 +5%
+수익 = 3,000,000 × 0.05 = 150,000원</div>
+      </div>
+      <h3>② 분할 매수(평단 관리)</h3>
+      <p>여러 번에 나눠 사며 <span class="term">평균단가</span>를 관리하고, 반등 시 절반을 먼저 파는 방식. 수익 극대화가 가능하지만 <b>심리적 불안·손절 판단이 어려워</b> 경험자에게 어울립니다.</p>
+      <figure>
+        <svg viewBox="0 0 560 270" xmlns="http://www.w3.org/2000/svg">
+          <line x1="50" y1="235" x2="540" y2="235" stroke="#ddd2bd"/>
+          <polyline points="70,60 130,110 200,165 260,210 320,150 380,90 440,55" fill="none" stroke="#c1521b" stroke-width="2.5"/>
+          <line x1="50" y1="110" x2="320" y2="110" stroke="#274b63" stroke-dasharray="4 3"/><text x="455" y="114" fill="#274b63" font-size="11" font-family="monospace">1차 100만</text>
+          <line x1="50" y1="165" x2="320" y2="165" stroke="#274b63" stroke-dasharray="4 3"/><text x="455" y="169" fill="#274b63" font-size="11" font-family="monospace">2차 200만</text>
+          <line x1="50" y1="210" x2="320" y2="210" stroke="#274b63" stroke-dasharray="4 3"/><text x="455" y="214" fill="#274b63" font-size="11" font-family="monospace">3차 600만</text>
+          <line x1="50" y1="186" x2="440" y2="186" stroke="#3f6b3a" stroke-width="1.6"/><text x="60" y="180" fill="#3f6b3a" font-size="11" font-family="monospace">평균단가</text>
+          <circle cx="130" cy="110" r="5" fill="#274b63"/><circle cx="200" cy="165" r="5" fill="#274b63"/><circle cx="260" cy="210" r="5" fill="#274b63"/>
+          <text x="300" y="120" fill="#c1521b" font-size="11" font-family="monospace">+5% 반등 시 절반 매도</text>
+        </svg>
+        <figcaption>분할 매수 + 평단 관리 (직접 작성한 개념도)</figcaption>
+      </figure>
+      <div class="box ex">
+        <span class="tag">▶ 예제 — 분할 매수 900만 원</span>
+        <div class="calc">1차 100만 + 2차 200만 + 3차 600만 = 900만 원
+평균단가에서 +5% 반등, 절반(450만 원) 매도
+수익 = 4,500,000 × 0.05 = 225,000원</div>
+        <p>단순 비교로는 ②가 더 큰 수익을 줄 수 있습니다. 하지만 떨어지는 종목에 계속 ‘물타기’하는 셈이라, 판단이 틀렸을 때 손실도 훨씬 커집니다. <b>가성비·안정성에서는 오히려 ①이 낫습니다.</b></p>
+      </div>
+      <div class="box warn">
+        <span class="tag">⚠ 계좌가 한 방에 무너지는 이유</span>
+        <p>대부분의 ‘깡통’은 한 종목에 <b>비중을 몰고</b>, 손절 없이 <b>물타기로 평단을 낮추다</b> 발생합니다. 특히 <b>미수·신용 등 레버리지</b>를 쓴 상태에서 종목이 연속 하한가로 가면, 원금을 잃는 데서 끝나지 않고 <b>증권사에 추가로 돈을 갚아야 하는 ‘마이너스 계좌’</b>가 됩니다. 한 번의 ‘홀짝 베팅’은 열에 아홉 좋게 끝나지 않습니다 — 아무리 전망이 좋아도 비중·손절 원칙에서 벗어나지 마세요.</p>
+      </div>
+    </section>
+
+    <div class="div"><span>PART 6 · 직장인 전략</span></div>
+
+    <section id="s13">
+      <div class="sec-head"><span class="sec-num">13 · 전략</span><h2>스윙매매 — 직장인 최적화</h2></div>
+      <p class="lead">하루 종일 차트를 못 보는 직장인이라면, 분 단위 단타보다 <strong>며칠~일주일 보유하는 스윙</strong>이 현실적입니다.</p>
+      <p>스윙매매는 장중 내내 붙어 있을 필요 없이, <b>검색식으로 후보를 추리고 → 종가 무렵 판단 → 며칠 보유 → 목표가 청산</b>하는 흐름입니다. 퇴근 후에도 운용할 수 있어 직장인에게 잘 맞습니다.</p>
+      <h3>검색(스크리닝) 조건의 예</h3>
+      <ul>
+        <li>당일 <b>장대 양봉</b>으로 추세 전환 신호가 나온 종목</li>
+        <li>거래량이 평소 대비 크게 증가(관심·수급 유입)</li>
+        <li>주요 이평선을 지지하거나 ‘골드존’(여러 지지가 겹치는 가격대)에 안착</li>
+        <li>주도 테마의 대장주 / 대형주 중심(스윙은 변동성보다 안정성)</li>
+      </ul>
+      <div class="box ex">
+        <span class="tag">▶ 예제 — 일주일 스윙</span>
+        <p>검색식으로 ‘장대 양봉 + 거래량 급증 + 이평 지지’ 종목 G를 포착. 종가 무렵 분할 진입(9,650원).</p>
+        <div class="calc">진입 9,650원 → 목표 +8% (약 10,420원)
+손절 −3% (약 9,360원) · 손익비 ≈ 1 : 2.7
+보유 3~5거래일, 목표 도달 시 분할 청산</div>
+        <p>직장인은 ‘장중 대응’이 어려우니, <b>진입과 동시에 손절·목표를 예약(자동) 주문</b>으로 걸어두는 습관이 중요합니다.</p>
+      </div>
+      <div class="box note">
+        <span class="tag">ℹ 초보 노트 — 스윙 손절</span>
+        <p>스윙은 보유 기간이 길어 갭(밤사이 변동) 위험이 있습니다. 그래서 <b>비중을 단타보다 보수적으로</b> 잡고, “이 종목을 산 이유(추세·수급)가 깨지면 판다”는 기준을 명확히 합니다.</p>
+      </div>
+    </section>
+
+    <div class="div"><span>PART 7 · 정리</span></div>
+
+    <section id="s14">
+      <div class="sec-head"><span class="sec-num">14 · 요약</span><h2>한눈에 보는 핵심 요약</h2></div>
+      <table class="tbl">
+        <thead><tr><th>기법</th><th>핵심 한 줄</th><th>난이도</th></tr></thead>
+        <tbody>
+          <tr><td>눌림매매</td><td>오른 주도주의 ‘쉬는 자리’에서 거래량 붙을 때 진입</td><td>★★☆</td></tr>
+          <tr><td>돌파매매</td><td>저항을 거래량과 함께 뚫으면 매수, 못 뚫으면 쌍봉</td><td>★★☆</td></tr>
+          <tr><td>상한가 따라잡기</td><td>가장 센 대장주에 올라타기 — 손절 못하면 금물</td><td>★★★</td></tr>
+          <tr><td>종가 베팅</td><td>강하게 마감한 대장주로 익일 갭 노리기 (비중 관리)</td><td>★★☆</td></tr>
+          <tr><td>시초가별 전략</td><td>‘출발’이 아니라 ‘출발 후 첫 신호’를 보고 대응</td><td>★★☆</td></tr>
+          <tr><td>스윙매매</td><td>검색식으로 추려 며칠 보유 — 직장인 최적</td><td>★☆☆</td></tr>
+        </tbody>
+      </table>
+      <h3>모든 기법을 관통하는 원칙</h3>
+      <div class="pills">
+        <div class="pill"><div class="pn">①</div><div><div class="pt">대장만 산다</div><div class="pd">테마가 보이면 후발주가 아니라 1등 종목을 매매한다.</div></div></div>
+        <div class="pill"><div class="pn">②</div><div><div class="pt">거래량이 근거다</div><div class="pd">진입·돌파·반등 — 모든 신호는 거래량이 받쳐줄 때 신뢰한다.</div></div></div>
+        <div class="pill"><div class="pn">③</div><div><div class="pt">손절은 기계처럼</div><div class="pd">진입 전 손절가를 정하고, 닿으면 미련 없이 실행한다.</div></div></div>
+        <div class="pill"><div class="pn">④</div><div><div class="pt">비중이 생존이다</div><div class="pd">한 종목·한 번에 몰지 않는다. 살아남아야 다음 기회가 온다.</div></div></div>
+        <div class="pill"><div class="pn">⑤</div><div><div class="pt">과열에 판다</div><div class="pd">모두가 확신할 때가 천장. FOMO 정점에서 분할 청산한다.</div></div></div>
+      </div>
+      <div class="box note">
+        <span class="tag">ℹ 마지막 한마디</span>
+        <p>“실패는 패배가 아니다.” 손절은 실패가 아니라 다음 매매를 위한 비용입니다. 완벽한 한 방을 노리지 말고, <b>반복 가능한 작은 기술을 꾸준히</b> — 그것이 이 책 전체를 관통하는 메시지입니다.</p>
+      </div>
+    </section>
+
+    <section id="s15">
+      <div class="sec-head"><span class="sec-num">15 · 부록</span><h2>용어 사전</h2></div>
+      <dl class="glossary">
+        <dt>주도주 / 대장주</dt><dd>시장의 관심이 몰린 테마를 이끄는 종목군(주도주)과, 그중 가장 강한 1등 종목(대장주).</dd>
+        <dt>테마</dt><dd>같은 재료(뉴스·정책·이슈)로 함께 움직이는 종목 묶음.</dd>
+        <dt>모멘텀 플레이</dt><dd>강하게 출발한 주도 테마의 초·중기 흐름에 올라타는 매매.</dd>
+        <dt>매물대 / 지지·저항</dt><dd>특정 가격대에 쌓인 매도 대기 물량. 위에 있으면 저항, 아래에 있으면 지지로 작용.</dd>
+        <dt>눌림</dt><dd>상승 후 잠깐 조정(하락)하며 쉬는 구간.</dd>
+        <dt>쌍봉(M자)</dt><dd>같은 고점을 두 번 못 뚫고 내려오는 약세 패턴.</dd>
+        <dt>상한가 따라잡기(상따)</dt><dd>상한가 종목을 따라 매수해 익일 상승을 노리는 공격적 매매.</dd>
+        <dt>종가 베팅(종베)</dt><dd>장 마감 무렵 매수해 다음 날 갭 상승을 노리는 오버나잇 매매.</dd>
+        <dt>약상매매</dt><dd>전일 강했던 종목이 약하게 출발했다가 지지에서 반등할 때 노리는 매매.</dd>
+        <dt>갭(Gap)</dt><dd>전일 종가와 당일 시초가 사이의 가격 차이(갭 상승/갭 하락).</dd>
+        <dt>VI(변동성 완화장치)</dt><dd>주가가 짧은 시간에 크게 변동하면 약 2분간 거래를 멈추는 안전장치.</dd>
+        <dt>프로그램 매매</dt><dd>기관·외국인 등이 다수 종목을 묶어 자동으로 매매하는 대량 주문.</dd>
+        <dt>평균단가(평단)</dt><dd>여러 번 나눠 산 경우의 가중평균 매입가.</dd>
+        <dt>손익비</dt><dd>(기대 수익) ÷ (감수 손실). 클수록 유리한 자리.</dd>
+        <dt>FOMO</dt><dd>Fear Of Missing Out. ‘나만 못 벌까’ 하는 조급함. 과열·고점의 대표 심리.</dd>
+        <dt>신용 / 미수</dt><dd>증권사에서 빌린 돈으로 매수하는 레버리지. 손실도 확대됨.</dd>
+        <dt>대체거래소(ATS)</dt><dd>한국거래소 외에 운영되는 대체 주식 거래 시장으로, 거래 가능 시간대가 확대됨.</dd>
+      </dl>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="ft-title">주도주 매매 핵심 가이드</div>
+  <p>이 문서는 한 권의 주식 실전서를 전체적으로 읽고 그 개념·기법을 <b style="color:#d9d1c0">직접 이해해 재구성</b>한 학습용 정리본입니다.<br>원문을 그대로 옮긴 것이 아니며, 모든 예제·그림은 개념 설명을 위해 새로 만든 것입니다.</p>
+  <p style="margin-top:16px;font-size:.78rem;color:#8a8270">교육 목적 · 투자 권유 아님 · 단기 매매는 손실 위험이 큽니다.</p>
+</footer>
+
+<button id="toTop" title="맨 위로">↑</button>
+
+<script>
+  const prog = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    prog.style.width = scrolled + '%';
+    document.getElementById('toTop').style.display = h.scrollTop > 500 ? 'block' : 'none';
+  });
+  document.getElementById('toTop').onclick = () => window.scrollTo({top:0,behavior:'smooth'});
+  const links = [...document.querySelectorAll('.sidetoc a')];
+  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = '#' + e.target.id;
+        links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === id));
+      }
+    });
+  }, {rootMargin: '-30% 0px -65% 0px'});
+  secs.forEach(s => s && obs.observe(s));
+  const toc = document.getElementById('sidetoc');
+  document.getElementById('tocToggle').onclick = () => toc.classList.toggle('open');
+  links.forEach(l => l.onclick = () => toc.classList.remove('open'));
+</script>
+</body>
+</html>
